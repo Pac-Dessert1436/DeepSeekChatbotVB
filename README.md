@@ -2,6 +2,16 @@
 
 A console-based chatbot built with VB.NET, using DeepSeek API with text-to-speech support, packaged as a **.NET Global Tool**.
 
+## Version Notes: 1.0.0 → 1.0.1
+
+**Improvements:**
+- Fixed inefficient retry logic in voice saving: _Now exits immediately on success instead of completing all retries_
+- Removed redundant save operation that always ran after retry loop
+- Improved async/await pattern for better performance
+- Added graceful error handling for voice save failures (shows warning instead of crashing)
+
+> **Note:** Version 1.0.0 and 1.0.1 both work with the same configuration - simply create an empty folder with a `deepseekvb-config.json` file and run `deepseekvb`.
+
 ## Features
 
 - 🤖 Chat with DeepSeek AI directly from the console
@@ -36,11 +46,15 @@ dotnet tool uninstall --global DeepSeekChatbotVB
 
 ## Usage
 
-Simply run the chatbot using this command:
+### Quick Start
+
+Create an empty folder, place your `deepseekvb-config.json` file inside it, and run:
 
 ```bash
 deepseekvb
 ```
+
+The tool will automatically create the necessary output directories (`deepseekvb-voices`) and files (`deepseekvb-chatlog.yml`) as needed.
 
 > **Note:** Without `deepseekvb-config.json` file, you will be prompted to enter your DeepSeek API key, and the chatbot will use the default configuration.
 

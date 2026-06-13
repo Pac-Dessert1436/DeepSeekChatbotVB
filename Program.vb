@@ -101,7 +101,7 @@ Public Module Program
             Exit Sub
         End If
 
-        If _config.SystemPrompt Is Nothing Then 
+        If _config.SystemPrompt Is Nothing Then
             _config.SystemPrompt = defaultAppConfig.SystemPrompt
         End If
         If _config.Voices Is Nothing Then
@@ -214,6 +214,7 @@ Public Module Program
             Try
                 Dim tts As New Communicate(textContent, VoiceName(isUserMessage))
                 Await tts.SaveAsync(outputFile)
+                Exit Function
             Catch ex As Exception
                 Console.WriteLine(
                     $"[RETRY {retryCount + 1}/{MAX_RETRIES}] Failed to save voice: {ex.Message}")
@@ -224,8 +225,7 @@ Public Module Program
             End If
         Next
 
-        Dim ttsFinal As New Communicate(textContent, VoiceName(isUserMessage))
-        Await ttsFinal.SaveAsync(outputFile)
+        Throw New Exception($"Failed to save voice after {MAX_RETRIES} attempts")
     End Function
 
     Public Sub SaveChatLog(userMessage As String, botResponse As String, index As Integer)
@@ -252,13 +252,13 @@ Public Module Program
         File.WriteAllText(ChatLogYamlFilePath, serializer.Serialize(entries), Encoding.UTF8)
     End Sub
 
-    Public Sub Main()
+    Public Async Function MainAsync() As Task
         If String.IsNullOrWhiteSpace(Config.ApiKey) Then
             Console.Write("Enter your DeepSeek API key: ")
             Config.ApiKey = Console.ReadLine().Trim()
             If String.IsNullOrWhiteSpace(Config.ApiKey) Then
                 Console.WriteLine("[ERROR] DeepSeek API key is empty. Exiting...")
-                Exit Sub
+                Exit Function
             End If
         End If
 
@@ -277,18 +277,20 @@ Public Module Program
         EnsureVoicesFolderExists()
         Dim conversationHistory As New List(Of Message)
         Do
-            Console.Write("You: ")
+            Console.Write("YOU: ")
             Dim userInput As String = Console.ReadLine()
             If String.IsNullOrWhiteSpace(userInput) Then
-                Console.WriteLine("Thank you for using the chatbot. Goodbye!")
+                Console.WriteLine()
+                Console.WriteLine("[INFO] Thank you for using the chatbot. Goodbye!")
                 Exit Do
             End If
             Console.WriteLine()
-            Console.WriteLine("Chatbot is thinking...")
+            Console.WriteLine("[INFO] Chatbot is thinking...")
             Try
                 Dim currentIndex As Integer = NextConversationIndex
                 Dim botResponse = GetDeepSeekResponseAsync(userInput, conversationHistory).Result
-                Console.WriteLine("Bot: " & botResponse)
+                Console.WriteLine()
+                Console.WriteLine("BOT: " & botResponse)
                 conversationHistory.Add(New Message With {
                     .Role = "user",
                     .Content = userInput
@@ -297,16 +299,24 @@ Public Module Program
                     .Role = "assistant",
                     .Content = botResponse
                 })
-                Console.WriteLine("Saving voices... ")
+                Console.WriteLine()
+                Console.WriteLine("[INFO] Saving voices... ")
                 SaveChatLog(userInput, botResponse, currentIndex)
-                ' FIXME: Voice saving sometimes fails because of WebSocket's occasional disconnection.
-                SaveVoiceAsync(userInput.Replace("C#", "C sharp"), True, currentIndex).Wait()
-                SaveVoiceAsync(botResponse.Replace("C#", "C sharp"), False, currentIndex).Wait()
-                Console.WriteLine("Successfully saved voices and conversation logs.")
+                Try
+                    Await SaveVoiceAsync(userInput.Replace("C#", "C sharp"), True, currentIndex)
+                    Await SaveVoiceAsync(botResponse.Replace("C#", "C sharp"), False, currentIndex)
+                    Console.WriteLine("[INFO] Successfully saved voices and conversation logs.")
+                Catch ex As Exception
+                    Console.WriteLine($"[WARNING] Failed to save voices: {ex.Message}")
+                End Try
             Catch ex As Exception
                 Console.WriteLine("[ERROR] " & ex.Message)
             End Try
             Console.WriteLine()
         Loop
+    End Function
+
+    Public Sub Main()
+        MainAsync().Wait()
     End Sub
 End Module
