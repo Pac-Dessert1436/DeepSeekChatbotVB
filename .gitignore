@@ -1,0 +1,6 @@
+.vs/
+bin/
+obj/
+deepseekvb-voices/
+deepseekvb-config.json
+deepseekvb-chatlog.yml
