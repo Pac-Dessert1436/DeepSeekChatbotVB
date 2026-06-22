@@ -3,6 +3,7 @@ Imports System.Net.Http
 Imports System.Text
 Imports System.Text.Json
 Imports System.Text.Json.Serialization
+Imports System.Text.RegularExpressions
 Imports System.IO
 Imports YamlDotNet.Serialization
 Imports YamlDotNet.Serialization.NamingConventions
@@ -207,6 +208,8 @@ Public Module Program
         EnsureVoicesFolderExists()
         Dim prefix As String = If(isUserMessage, "user_input", "bot_output")
         Dim outputFile As String = Path.Combine(VoicesFolderPath, $"{prefix}_{index}.mp3")
+
+        textContent = Regex.Replace(textContent, "([A-G])#", "$1 sharp")
 
         Const MAX_RETRIES As Integer = 5
         Const RETRY_DELAY As Integer = 1000

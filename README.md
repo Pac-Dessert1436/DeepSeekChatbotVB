@@ -1,16 +1,24 @@
 # DeepSeekChatbotVB
 
-A console-based chatbot built with VB.NET, using DeepSeek API with text-to-speech support, packaged as a **.NET Global Tool**.
+A console-based chatbot built with VB.NET, using DeepSeek API with text-to-speech (TTS) support, packaged as a **.NET Global Tool**.
 
-## Version Notes: 1.0.0 → 1.0.1
+> **v1.0.2 Latest Update**: Added full note conversion (A#-G# to "A sharp"-"G sharp") optimized for Chinese TTS voices.
 
-**Improvements:**
+## Version Notes: 1.0.0 → 1.0.2
+
+**✨ v1.0.2 Improvements:**
+- Extended voice processing to convert all musical notes (A#-G#) to spoken form ("A sharp"-"G sharp")
+- Optimized for Chinese TTS voices which may mispronounce sharp symbols
+- Replaced loop-based conversion with efficient Regex pattern matching
+
+**v1.0.1 Improvements:**
 - Fixed inefficient retry logic in voice saving: _Now exits immediately on success instead of completing all retries_
 - Removed redundant save operation that always ran after retry loop
 - Improved async/await pattern for better performance
 - Added graceful error handling for voice save failures (shows warning instead of crashing)
+- Added basic "C#" to "C sharp" conversion for voice output
 
-> **Note:** Version 1.0.0 and 1.0.1 both work with the same configuration - simply create an empty folder with a `deepseekvb-config.json` file and run `deepseekvb`.
+> **Note:** Starting from version 1.0.0, this .NET tool always work with the same configuration - simply create an empty folder with a `deepseekvb-config.json` file and run `deepseekvb`.
 
 ## Features
 
